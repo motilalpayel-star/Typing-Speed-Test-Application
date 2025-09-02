@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find & Fix Spelling — Mini Game</title>
+  <style>
+    :root{
+      --bg:#0f172a;        /* slate-900 */
+      --panel:#111827ee;   /* gray-900 */
+      --text:#e5e7eb;      /* gray-200 */
+      --muted:#9ca3af;     /* gray-400 */
+      --accent:#22d3ee;    /* cyan-400 */
+      --good:#22c55e;      /* green-500 */
+      --bad:#ef4444;       /* red-500 */
+      --warn:#f59e0b;      /* amber-500 */
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; 
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 20% -20%, #1e293b, transparent),
+                  radial-gradient(900px 700px at 120% 20%, #0ea5e9, transparent),
+                  var(--bg);
+      color:var(--text);
+      min-height:100svh; 
+      display:flex; 
+      align-items:center; 
+      justify-content:center; 
+      padding:20px;
+    }
+    .card{
+      width:min(100%, 980px); 
+      background:linear-gradient(180deg, #0b1229, #0b1229) padding-box,
+              linear-gradient(120deg, #22d3ee55, #8b5cf655) border-box; 
+              border:1px solid transparent;
+      border-radius:24px; 
+      box-shadow: 0 10px 30px #0008; 
+      padding:24px; 
+      position:relative;
+    }
+    header{
+      display:grid; 
+      grid-template-columns:1fr auto auto; 
+      gap:12px; 
+      align-items:center; 
+      margin-bottom:12px;
+    }
+    h1{
+      font-size: clamp(20px, 3vw, 28px); 
+      margin:0; 
+      letter-spacing:0.5px 
+    }
+    .badge{
+       padding:8px 12px; 
+       border-radius:999px; 
+       background:#0b1229; 
+       border:1px solid #1f2a46; 
+       display:flex; 
+       gap:10px; 
+       align-items:center; 
+      }
+    .label{
+       color:var(--muted); 
+       font-weight:600; 
+       font-size:12px; 
+       text-transform:uppercase; 
+       letter-spacing:1px 
+      }
+    .value{ 
+      font-variant-numeric:tabular-nums; 
+      font-weight:700 
+    }
+
+    .bar{
+      position:relative; 
+      height:12px; 
+      background:#111827; 
+      border-radius:999px; 
+      overflow:hidden; 
+      border:1px solid #1f2a46 
+    }
+    .bar>i{
+      position:absolute; 
+      inset:0; 
+      width:100%; 
+      transform-origin:left; 
+      transform:scaleX(1); 
+      background:linear-gradient(90deg, var(--accent), #60a5fa); 
+      transition:transform .25s ease 
+    }
+
+    .controls{
+      display:flex; 
+      flex-wrap:wrap; 
+      gap:10px; 
+      align-items:center; 
+      justify-content:flex-end 
+    }
+    button{
+      cursor:pointer; 
+      appearance:none; 
+      border:none; 
+      border-radius:12px; 
+      padding:10px 14px; 
+      font-weight:700; 
+      color:#0b1229; 
+      background:var(--accent); 
+      box-shadow:0 6px 20px #22d3ee33; 
+      transition: transform .05s ease, filter .2s;
+    }
+    button:active{
+      transform: translateY(1px) 
+    }
+    button.secondary{
+      background:#1f2a46; 
+      color:var(--text); 
+      box-shadow:none; 
+      border:1px solid #2b3a66 }
+
+    .intro, .status{
+      color:var(--muted); 
+      margin:10px 0 14px; 
+    }
+
+    .playground{
+      background: var(--panel); 
+      border:1px solid #1f2a46; 
+      border-radius:20px; 
+      padding:18px; 
+      line-height:1.75; 
+      font-size: clamp(15px, 2.1vw, 18px);
+    }
+    .word{ 
+      padding:1px 2px; 
+      border-radius:6px; 
+      display:inline 
+    }
+    .word:hover{ 
+      background:#0b1229; 
+      outline:1px dashed #26345f 
+    }
+    .wrong{ 
+      color:#ffcfdf; 
+      background:#3b1a29; 
+      outline:1px dashed #7e1e3a 
+    }
+    .wrong:hover{ 
+      filter:brightness(1.05) 
+    }
+    .corrected{ 
+      color:#dcfce7; 
+      background:#083a1b; 
+      outline:1px solid #135d32 
+    }
+    .locked{ 
+      pointer-events:none; 
+      opacity:.7 
+    }
+
+    .hud{ 
+      display:grid; 
+      grid-template-columns: 1fr 1fr; 
+      gap:12px; 
+      align-items:center; 
+    }
+
+    .popup{
+      position:fixed; inset:auto 0 20px 0; margin-inline:auto; width:min(680px, calc(100% - 40px)); background:#0b1229;
+      border:1px solid #1f2a46; box-shadow:0 20px 60px #000a; border-radius:16px; padding:14px; display:none; gap:10px; align-items:center;
+    }
+    .popup.show{
+       display:flex 
+      }
+    .popup strong{
+       color:#fff 
+      }
+    .popup input{
+       flex:1; 
+       background:#0f1732; 
+       border:1px solid #26345f; 
+       border-radius:10px; 
+       padding:10px 12px; 
+       color:var(--text); 
+       font-size:16px 
+      }
+
+    .result{
+      position:absolute; 
+      inset:0; 
+      display:none; 
+      place-items:center; 
+      backdrop-filter: blur(6px);
+    }
+    .result.show{ 
+      display:grid 
+    }
+    .panel{
+      background:#0b1229; 
+      border:1px solid #1f2a46; 
+      border-radius:20px; 
+      padding:24px; 
+      text-align:center; 
+      max-width:520px; 
+      box-shadow:0 20px 60px #000a
+    }
+    .title{ 
+      font-size:28px; 
+      margin:0 0 6px 
+    }
+    .desc{
+       color:var(--muted); 
+       margin:0 0 16px 
+      }
+
+    /* mobile tweaks */
+    @media (max-width:600px){
+      header{ grid-template-columns:1fr 1fr; grid-auto-rows:auto }
+      .controls{ justify-content:flex-start }
+      .hud{ grid-template-columns:1fr }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <header>
+      <h1>Find & Fix Spelling</h1>
+      <div class="badge" title="Score">
+        <span class="label">Score</span>
+        <span class="value" id="score">0</span>
+      </div>
+      <div class="badge" title="Mistakes to fix">
+        <span class="label">Left</span>
+        <span class="value" id="left">0</span>
+      </div>
+      <div class="hud" style="grid-column:1/-1">
+        <div>
+          <div class="label" style="margin-bottom:6px">Timer</div>
+          <div class="bar" title="Time remaining"><i id="timeBar"></i></div>
+          <div class="label" style="margin-top:6px"><span id="time">00</span>s left</div>
+        </div>
+        <div class="controls">
+          <button id="startBtn">Start Game</button>
+          <button id="restartBtn" class="secondary">Restart</button>
+        </div>
+      </div>
+    </header>
+
+    <p class="intro">Click the misspelled words, type the correct spelling, and press <strong>Enter</strong> or the <strong>Fix</strong> button. Wrong attempts shave off a bit of time. Correct all mistakes before the clock runs out!</p>
+
+    <div class="playground" id="playground" aria-live="polite"></div>
+
+    <div class="popup" id="popup" role="dialog" aria-modal="true">
+      <span>Fix <strong id="badWord">word</strong> →</span>
+      <input id="answer" type="text" placeholder="Type correct spelling…" autocomplete="off" />
+      <button id="fixBtn">Fix</button>
+      <button id="cancelBtn" class="secondary">Cancel</button>
+    </div>
+
+    <div class="result" id="result">
+      <div class="panel">
+        <h2 class="title" id="resultTitle">You win! 🎉</h2>
+        <p class="desc" id="resultDesc">Great job! You fixed all mistakes in time.</p>
+        <button id="playAgain">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Game data -----------------------------------------------------------
+    // Each round picks one paragraph at random. "limit" means how many occurrences
+    // of that misspelling exist and need fixing.
+    const PARAGRAPHS = [
+      {
+        time: 90,
+        text: "I often recieve messages that definately suprise me. The calender reminder was set for tommorow, but I accidently ignored it becuse I was to busy. Its embarassing, but these occassions happend more then I would like to admit.",
+        mistakes: [
+          { wrong: "recieve", right: "receive", limit: 1 },
+          { wrong: "definately", right: "definitely", limit: 1 },
+          { wrong: "suprise", right: "surprise", limit: 1 },
+          { wrong: "calender", right: "calendar", limit: 1 },
+          { wrong: "tommorow", right: "tomorrow", limit: 1 },
+          { wrong: "accidently", right: "accidentally", limit: 1 },
+          { wrong: "becuse", right: "because", limit: 1 },
+          { wrong: "to", right: "too", limit: 1 },
+          { wrong: "Its", right: "It's", limit: 1 },
+          { wrong: "embarassing", right: "embarrassing", limit: 1 },
+          { wrong: "occassions", right: "occasions", limit: 1 },
+          { wrong: "happend", right: "happened", limit: 1 },
+          { wrong: "then", right: "than", limit: 1 },
+        ],
+      },
+      {
+        time: 90,
+        text: "The resturant recieved so many complement's that the maneger was overwhelmed. Alot of people said their favorit dish was the brocoli pasta, even though it was'nt availible last week due to a shedule mixup.",
+        mistakes: [
+          { wrong: "resturant", right: "restaurant", limit: 1 },
+          { wrong: "recieved", right: "received", limit: 1 },
+          { wrong: "complement's", right: "compliments", limit: 1 },
+          { wrong: "maneger", right: "manager", limit: 1 },
+          { wrong: "Alot", right: "A lot", limit: 1 },
+          { wrong: "favorit", right: "favorite", limit: 1 },
+          { wrong: "brocoli", right: "broccoli", limit: 1 },
+          { wrong: "was'nt", right: "wasn't", limit: 1 },
+          { wrong: "availible", right: "available", limit: 1 },
+          { wrong: "shedule", right: "schedule", limit: 1 },
+        ],
+      },
+      {
+        time: 90,
+        text: "Your arguement makes since at first glance; however, the data dosen't support the conclution. We should of consulted the guide before begining the experament, otherwise we'll loose more time and resorces trying to corect it later.",
+        mistakes: [
+          { wrong: "arguement", right: "argument", limit: 1 },
+          { wrong: "since", right: "sense", limit: 1 },
+          { wrong: "dosen't", right: "doesn't", limit: 1 },
+          { wrong: "conclution", right: "conclusion", limit: 1 },
+          { wrong: "of", right: "have", limit: 1 },
+          { wrong: "begining", right: "beginning", limit: 1 },
+          { wrong: "experament", right: "experiment", limit: 1 },
+          { wrong: "loose", right: "lose", limit: 1 },
+          { wrong: "resorces", right: "resources", limit: 1 },
+          { wrong: "corect", right: "correct", limit: 1 },
+        ],
+      },
+    ];
+
+    // --- Helpers -------------------------------------------------------------
+    const $ = (s, root=document) => root.querySelector(s);
+    const $$ = (s, root=document) => Array.from(root.querySelectorAll(s));
+
+    function tokenizeWithSpaces(text){
+      // split and keep spaces/punctuation tokens
+      return text.split(/(\s+|\b)/g).filter(t => t.length > 0);
+    }
+
+    function buildPlayground(round){
+      const { text, mistakes } = round;
+      const tokens = tokenizeWithSpaces(text);
+      const counts = new Map(mistakes.map(m => [m.wrong.toLowerCase(), 0]));
+      const lookup = new Map(mistakes.map(m => [m.wrong.toLowerCase(), m]));
+
+      const frag = document.createDocumentFragment();
+
+      for(const token of tokens){
+        const span = document.createElement('span');
+        span.className = 'word';
+        span.textContent = token;
+
+        const lower = token.toLowerCase();
+        if(lookup.has(lower)){
+          const conf = lookup.get(lower);
+          const used = counts.get(lower) || 0;
+          if(used < conf.limit){
+            counts.set(lower, used + 1);
+            span.classList.add('wrong');
+            span.dataset.correct = conf.right;
+          }
+        }
+        frag.appendChild(span);
+      }
+
+      const pg = $('#playground');
+      pg.innerHTML = '';
+      pg.appendChild(frag);
+
+      const total = $$('#playground .wrong').length;
+      state.totalMistakes = total;
+      $('#left').textContent = total;
+    }
+
+    // --- Game state ----------------------------------------------------------
+    const state = {
+      round: null,
+      running: false,
+      time: 0,
+      timerId: null,
+      score: 0,
+      totalMistakes: 0,
+      targetSpan: null,
+    };
+
+    function pickRound(){
+      const r = PARAGRAPHS[Math.floor(Math.random()*PARAGRAPHS.length)];
+      return JSON.parse(JSON.stringify(r)); // clone
+    }
+
+    function startTimer(){
+      state.running = true;
+      const total = state.time;
+      const bar = $('#timeBar');
+      function render(){
+        $('#time').textContent = String(state.time).padStart(2,'0');
+        const pct = Math.max(0, state.time / total);
+        bar.style.transform = `scaleX(${pct})`;
+        bar.style.background = pct < .25 ? `linear-gradient(90deg,var(--bad),#ef8a8a)` : pct<.5 ? `linear-gradient(90deg,var(--warn),#fbbf24)` : `linear-gradient(90deg, var(--accent), #60a5fa)`;
+      }
+      render();
+      clearInterval(state.timerId);
+      state.timerId = setInterval(() => {
+        if(!state.running) return;
+        state.time--;
+        render();
+        if(state.time <= 0){
+          endGame(false);
+        }
+      }, 1000);
+    }
+
+    function stopTimer(){
+      state.running = false;
+      clearInterval(state.timerId);
+    }
+
+    function penalize(seconds=2){
+      state.time = Math.max(0, state.time - seconds);
+      $('#time').textContent = String(state.time).padStart(2,'0');
+    }
+
+    function updateScore(){
+      $('#score').textContent = state.score;
+      const left = Math.max(0, state.totalMistakes - state.score);
+      $('#left').textContent = left;
+      if(left === 0){ endGame(true); }
+    }
+
+    function endGame(win){
+      stopTimer();
+      // lock interactions
+      $('#playground').classList.add('locked');
+      $('#popup').classList.remove('show');
+      const res = $('#result');
+      const title = $('#resultTitle');
+      const desc = $('#resultDesc');
+      if(win){
+        title.textContent = 'You win! 🎉';
+        desc.textContent = 'Great job! You fixed all mistakes in time.';
+      }else{
+        title.textContent = 'Time\'s up! You lose 😵';
+        desc.textContent = 'No worries — press Play Again and try another paragraph.';
+      }
+      res.classList.add('show');
+    }
+
+    function resetGame(){
+      state.round = pickRound();
+      state.time = state.round.time;
+      state.score = 0;
+      state.targetSpan = null;
+      $('#score').textContent = '0';
+      $('#playground').classList.remove('locked');
+      $('#result').classList.remove('show');
+      buildPlayground(state.round);
+      $('#time').textContent = String(state.time).padStart(2,'0');
+      $('#timeBar').style.transform = 'scaleX(1)';
+      $('#popup').classList.remove('show');
+    }
+
+    // --- Interactions --------------------------------------------------------
+    function openPopupFor(span){
+      state.targetSpan = span;
+      $('#badWord').textContent = span.textContent;
+      const input = $('#answer');
+      input.value = '';
+      $('#popup').classList.add('show');
+      input.focus();
+    }
+
+    function tryFix(){
+      const span = state.targetSpan; if(!span) return;
+      const want = (span.dataset.correct || '').trim();
+      const got = $('#answer').value.trim();
+      if(got.length === 0) return;
+
+      if(got.toLowerCase() === want.toLowerCase()){
+        span.textContent = want;
+        span.classList.remove('wrong');
+        span.classList.add('corrected');
+        state.score++;
+        updateScore();
+        $('#popup').classList.remove('show');
+        state.targetSpan = null;
+      } else {
+        // shake + penalize
+        const popup = $('#popup');
+        popup.style.animation = 'shake .25s linear';
+        setTimeout(()=> popup.style.animation = '', 250);
+        penalize(2);
+      }
+    }
+
+    // tiny keyframes for shake
+    const style = document.createElement('style');
+    style.textContent = `@keyframes shake{0%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-4px)}100%{transform:translateX(0)}}`;
+    document.head.appendChild(style);
+
+    // Event wiring
+    $('#playground').addEventListener('click', (e)=>{
+      const span = e.target.closest('.wrong');
+      if(!span || $('#playground').classList.contains('locked')) return;
+      if(!state.running){ startTimer(); }
+      openPopupFor(span);
+    });
+
+    $('#fixBtn').addEventListener('click', tryFix);
+    $('#cancelBtn').addEventListener('click', ()=>{
+      $('#popup').classList.remove('show');
+      state.targetSpan = null;
+    });
+
+    $('#answer').addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter'){
+        tryFix();
+      } else if(e.key === 'Escape'){
+        $('#popup').classList.remove('show');
+        state.targetSpan = null;
+      }
+    });
+
+    $('#startBtn').addEventListener('click', ()=>{
+      if(state.running) return;
+      startTimer();
+    });
+
+    function restart(){
+      stopTimer();
+      resetGame();
+    }
+
+    $('#restartBtn').addEventListener('click', restart);
+    $('#playAgain').addEventListener('click', restart);
+
+    // Initialize first round
+    resetGame();
+  </script>
+</body>
+</html>
