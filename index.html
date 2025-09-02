@@ -2,535 +2,556 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Find & Fix Spelling — Mini Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Typing Test Game</title>
   <style>
     :root{
-      --bg:#0f172a;        /* slate-900 */
-      --panel:#111827ee;   /* gray-900 */
+      --bg:#0f172a;       /* slate-900 */
+      --panel:#111827;     /* gray-900 */
+      --muted:#94a3b8;     /* slate-400 */
       --text:#e5e7eb;      /* gray-200 */
-      --muted:#9ca3af;     /* gray-400 */
-      --accent:#22d3ee;    /* cyan-400 */
-      --good:#22c55e;      /* green-500 */
-      --bad:#ef4444;       /* red-500 */
+      --accent:#6366f1;    /* indigo-500 */
+      --accent-2:#22c55e;  /* green-500 */
       --warn:#f59e0b;      /* amber-500 */
+      --danger:#ef4444;    /* red-500 */
+      --card:#0b1222;      
+      --shadow: 0 20px 35px rgba(0,0,0,.35);
+      --radius: 18px;
     }
-    *{box-sizing:border-box}
+    *{ box-sizing: border-box; }
+    html,body{ 
+      height:100%;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+     }
     body{
-      margin:0; 
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
-      background: radial-gradient(1200px 800px at 20% -20%, #1e293b, transparent),
-                  radial-gradient(900px 700px at 120% 20%, #0ea5e9, transparent),
-                  var(--bg);
-      color:var(--text);
-      min-height:100svh; 
-      display:flex; 
-      align-items:center; 
-      justify-content:center; 
-      padding:20px;
+      margin:0; background: radial-gradient(1200px 600px at 80% -10%, #1f2937 0%, #0f172a 50%, #0b1020 100%);
+      color:var(--text); font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      display:flex; align-items:center; justify-content:center; padding:24px; font-size: clamp(14px,2vw,18px);
     }
-    .card{
-      width:min(100%, 980px); 
-      background:linear-gradient(180deg, #0b1229, #0b1229) padding-box,
-              linear-gradient(120deg, #22d3ee55, #8b5cf655) border-box; 
-              border:1px solid transparent;
-      border-radius:24px; 
-      box-shadow: 0 10px 30px #0008; 
-      padding:24px; 
-      position:relative;
-    }
-    header{
-      display:grid; 
-      grid-template-columns:1fr auto auto; 
-      gap:12px; 
-      align-items:center; 
-      margin-bottom:12px;
-    }
-    h1{
-      font-size: clamp(20px, 3vw, 28px); 
-      margin:0; 
-      letter-spacing:0.5px 
-    }
-    .badge{
-       padding:8px 12px; 
-       border-radius:999px; 
-       background:#0b1229; 
-       border:1px solid #1f2a46; 
-       display:flex; 
-       gap:10px; 
-       align-items:center; 
-      }
-    .label{
-       color:var(--muted); 
-       font-weight:600; 
-       font-size:12px; 
-       text-transform:uppercase; 
-       letter-spacing:1px 
-      }
-    .value{ 
-      font-variant-numeric:tabular-nums; 
-      font-weight:700 
-    }
-
-    .bar{
-      position:relative; 
-      height:12px; 
-      background:#111827; 
-      border-radius:999px; 
-      overflow:hidden; 
-      border:1px solid #1f2a46 
-    }
-    .bar>i{
-      position:absolute; 
-      inset:0; 
-      width:100%; 
-      transform-origin:left; 
-      transform:scaleX(1); 
-      background:linear-gradient(90deg, var(--accent), #60a5fa); 
-      transition:transform .25s ease 
-    }
-
-    .controls{
-      display:flex; 
-      flex-wrap:wrap; 
-      gap:10px; 
-      align-items:center; 
-      justify-content:flex-end 
-    }
-    button{
-      cursor:pointer; 
-      appearance:none; 
-      border:none; 
-      border-radius:12px; 
-      padding:10px 14px; 
-      font-weight:700; 
-      color:#0b1229; 
-      background:var(--accent); 
-      box-shadow:0 6px 20px #22d3ee33; 
-      transition: transform .05s ease, filter .2s;
-    }
-    button:active{
-      transform: translateY(1px) 
-    }
-    button.secondary{
-      background:#1f2a46; 
-      color:var(--text); 
-      box-shadow:none; 
-      border:1px solid #2b3a66 }
-
-    .intro, .status{
-      color:var(--muted); 
-      margin:10px 0 14px; 
-    }
-
-    .playground{
-      background: var(--panel); 
-      border:1px solid #1f2a46; 
-      border-radius:20px; 
-      padding:18px; 
-      line-height:1.75; 
-      font-size: clamp(15px, 2.1vw, 18px);
-    }
-    .word{ 
-      padding:1px 2px; 
-      border-radius:6px; 
-      display:inline 
-    }
-    .word:hover{ 
-      background:#0b1229; 
-      outline:1px dashed #26345f 
-    }
-    .wrong{ 
-      color:#ffcfdf; 
-      background:#3b1a29; 
-      outline:1px dashed #7e1e3a 
-    }
-    .wrong:hover{ 
-      filter:brightness(1.05) 
-    }
-    .corrected{ 
-      color:#dcfce7; 
-      background:#083a1b; 
-      outline:1px solid #135d32 
-    }
-    .locked{ 
-      pointer-events:none; 
-      opacity:.7 
-    }
-
-    .hud{ 
-      display:grid; 
-      grid-template-columns: 1fr 1fr; 
-      gap:12px; 
-      align-items:center; 
-    }
-
-    .popup{
-      position:fixed; inset:auto 0 20px 0; margin-inline:auto; width:min(680px, calc(100% - 40px)); background:#0b1229;
-      border:1px solid #1f2a46; box-shadow:0 20px 60px #000a; border-radius:16px; padding:14px; display:none; gap:10px; align-items:center;
-    }
-    .popup.show{
-       display:flex 
-      }
-    .popup strong{
-       color:#fff 
-      }
-    .popup input{
-       flex:1; 
-       background:#0f1732; 
-       border:1px solid #26345f; 
-       border-radius:10px; 
-       padding:10px 12px; 
-       color:var(--text); 
-       font-size:16px 
-      }
-
-    .result{
-      position:absolute; 
-      inset:0; 
-      display:none; 
-      place-items:center; 
-      backdrop-filter: blur(6px);
-    }
-    .result.show{ 
-      display:grid 
-    }
+    .app{ width:min(1100px, 100%); }
+    .topbar{ display:flex; gap:12px; align-items:center; justify-content:space-between; margin-bottom:16px; }
+    .title{ font-size:clamp(20px, 3.2vw, 36px); font-weight:700; letter-spacing:.5px; }
     .panel{
-      background:#0b1229; 
-      border:1px solid #1f2a46; 
-      border-radius:20px; 
-      padding:24px; 
-      text-align:center; 
-      max-width:520px; 
-      box-shadow:0 20px 60px #000a
+      background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
     }
-    .title{ 
-      font-size:28px; 
-      margin:0 0 6px 
-    }
-    .desc{
-       color:var(--muted); 
-       margin:0 0 16px 
-      }
+    .grid{ display:grid; grid-template-columns: 1.2fr .8fr; gap:18px; }
+    @media (max-width: 920px){ .grid{ grid-template-columns: 1fr; } }
 
-    /* mobile tweaks */
-    @media (max-width:600px){
-      header{ grid-template-columns:1fr 1fr; grid-auto-rows:auto }
-      .controls{ justify-content:flex-start }
-      .hud{ grid-template-columns:1fr }
+    .controls{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    .btn{
+      padding:10px 14px; border-radius: 12px; border:1px solid rgba(255,255,255,.12);
+      background: #101826; color:var(--text); font-weight:600; letter-spacing:.3px;
+      cursor:pointer; transition: .2s transform, .2s background, .2s opacity, .2s box-shadow;
+      box-shadow: 0 8px 18px rgba(0,0,0,.25);min-height: 44px;min-width: 44px;
     }
+    .btn:hover{ transform: translateY(-1px); }
+    .btn:disabled{ opacity:.5; cursor:not-allowed; }
+    .btn.primary{ background: linear-gradient(180deg, #4f46e5, #4338ca); border-color: transparent; }
+    .btn.success{ background: linear-gradient(180deg, #22c55e, #16a34a); border-color: transparent; }
+    .btn.warn{ background: linear-gradient(180deg, #f59e0b, #d97706); border-color: transparent; }
+    .btn.danger{ background: linear-gradient(180deg, #ef4444, #dc2626); border-color: transparent; }
+    .chip{
+      padding:8px 12px; border-radius: 999px; background: rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08);
+      font-size: 14px; color: var(--muted);
+    }
+
+    .stage{ min-height: 320px; display:flex; flex-direction:column; gap:14px; }
+    .choices{ display:flex; flex-wrap:wrap; gap:10px; }
+    .choice{
+      padding:10px 12px; border-radius: 12px; border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.03); cursor:pointer; font-weight:600; color:var(--text);
+      transition:.2s; box-shadow: 0 6px 16px rgba(0,0,0,.25);
+    }
+    .choice:hover{ transform: translateY(-1px); }
+    .choice.active{ outline: 2px solid var(--accent); background: rgba(99,102,241,.15); }
+
+    .typebox{
+      background: #0b1222; border:1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 16px; min-height: 140px;
+      font-size: clamp(16px, 2.2vw, 20px); line-height: 1.8; letter-spacing: .2px; position:relative;
+    }
+    .target span{ opacity:.55; }
+    .target span.correct{ color:#c7ffb3; opacity:1; }
+    .target span.wrong{ color:#ffb3b3; text-decoration: underline wavy rgba(239,68,68,.6) 2px; opacity:1; }
+    .target span.active{ background: rgba(99,102,241,.35); outline: 1px solid rgba(99,102,241,.6); border-radius:6px; }
+
+    textarea.input {
+  width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  background: #0a1325;
+  color: var(--text);
+  border-radius: 14px;
+  border: 1px dashed rgba(255,255,255,.14);
+  padding: 12px;
+  font-size: 16px;
+  line-height: 1.6;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+/* 📱 On small screens, shrink input box */
+@media (max-width: 600px) {
+  textarea.input {
+    min-height: 60px;   /* smaller default height */
+    font-size: 14px;    /* slightly smaller text */
+    line-height: 1.4;   /* tighter line spacing */
+  }
+}
+
+
+    .stats{ display:grid; grid-template-columns: repeat(4,1fr); gap:10px; }
+    @media (max-width:700px){ .stats{ grid-template-columns: repeat(2,1fr); } }
+    .stat{ background: rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08); padding:12px; border-radius:12px; }
+    .stat .label{ color: var(--muted); font-size: 13px; }
+    .stat .value{ font-size:22px; font-weight:700; }
+
+    .result{ text-align:center; display:none; }
+    .stars{ font-size: 28px; letter-spacing: 4px; }
+    .big{ font-size: clamp(22px, 3vw, 30px); font-weight:800; }
+
+    .footer{ margin-top:10px; display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; }
+
+    .kbd{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; background: #0b1324; border:1px solid rgba(255,255,255,.15); padding:2px 6px; border-radius:8px; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <header>
-      <h1>Find & Fix Spelling</h1>
-      <div class="badge" title="Score">
-        <span class="label">Score</span>
-        <span class="value" id="score">0</span>
+  <div class="app">
+    <div class="topbar">
+      <div class="title">⌨️ Typing Test Game</div>
+      <div class="controls">
+        <button id="startBtn" class="btn primary">Start</button>
+        <button id="pauseBtn" class="btn warn" disabled>Pause</button>
+        <button id="resumeBtn" class="btn success" disabled>Resume</button>
+        <button id="submitBtn" class="btn danger" disabled>Submit</button>
+        <span class="chip" id="levelChip">Level: 0</span>
+        <span class="chip" id="modeChip">Mode: –</span>
+        <span class="chip" id="timerChip">Timer: –</span>
       </div>
-      <div class="badge" title="Mistakes to fix">
-        <span class="label">Left</span>
-        <span class="value" id="left">0</span>
-      </div>
-      <div class="hud" style="grid-column:1/-1">
-        <div>
-          <div class="label" style="margin-bottom:6px">Timer</div>
-          <div class="bar" title="Time remaining"><i id="timeBar"></i></div>
-          <div class="label" style="margin-top:6px"><span id="time">00</span>s left</div>
-        </div>
-        <div class="controls">
-          <button id="startBtn">Start Game</button>
-          <button id="restartBtn" class="secondary">Restart</button>
-        </div>
-      </div>
-    </header>
-
-    <p class="intro">Click the misspelled words, type the correct spelling, and press <strong>Enter</strong> or the <strong>Fix</strong> button. Wrong attempts shave off a bit of time. Correct all mistakes before the clock runs out!</p>
-
-    <div class="playground" id="playground" aria-live="polite"></div>
-
-    <div class="popup" id="popup" role="dialog" aria-modal="true">
-      <span>Fix <strong id="badWord">word</strong> →</span>
-      <input id="answer" type="text" placeholder="Type correct spelling…" autocomplete="off" />
-      <button id="fixBtn">Fix</button>
-      <button id="cancelBtn" class="secondary">Cancel</button>
     </div>
 
-    <div class="result" id="result">
+    <div class="grid">
+      <div class="panel stage" id="stage">
+        <!-- dynamic content goes here -->
+      </div>
       <div class="panel">
-        <h2 class="title" id="resultTitle">You win! 🎉</h2>
-        <p class="desc" id="resultDesc">Great job! You fixed all mistakes in time.</p>
-        <button id="playAgain">Play Again</button>
+        <div class="stats">
+          <div class="stat"><div class="label">Time Left</div><div class="value" id="timeLeft">0s</div></div>
+          <div class="stat"><div class="label">Accuracy</div><div class="value" id="accVal">0%</div></div>
+          <div class="stat"><div class="label">WPM</div><div class="value" id="wpmVal">0</div></div>
+          <div class="stat"><div class="label">Mistakes</div><div class="value" id="mistakeVal">0</div></div>
+        </div>
+        <p style="margin-top:12px;color:var(--muted);font-size:14px;">Tips: Use <span class="kbd">Tab</span> to focus input, <span class="kbd">Enter</span> to submit.</p>
+      </div>
+    </div>
+
+    <div class="panel result" id="resultPanel">
+      <div class="big" id="resultTitle">Result</div>
+      <div style="margin:6px 0 4px; color:var(--muted);" id="resultSubtitle"></div>
+      <div class="stars" id="starRow">☆ ☆ ☆</div>
+      <div style="margin-top:10px; font-size:16px; color:var(--muted)" id="resultDetails"></div>
+      <div class="footer">
+        <button id="nextLevelBtn" class="btn success">Next Level ▶</button>
+        <button id="retryBtn" class="btn primary">Retry Level ↻</button>
+        <button id="restartBtn" class="btn">Back to Start</button>
       </div>
     </div>
   </div>
 
   <script>
-    // --- Game data -----------------------------------------------------------
-    // Each round picks one paragraph at random. "limit" means how many occurrences
-    // of that misspelling exist and need fixing.
-    const PARAGRAPHS = [
-      {
-        time: 90,
-        text: "I often recieve messages that definately suprise me. The calender reminder was set for tommorow, but I accidently ignored it becuse I was to busy. Its embarassing, but these occassions happend more then I would like to admit.",
-        mistakes: [
-          { wrong: "recieve", right: "receive", limit: 1 },
-          { wrong: "definately", right: "definitely", limit: 1 },
-          { wrong: "suprise", right: "surprise", limit: 1 },
-          { wrong: "calender", right: "calendar", limit: 1 },
-          { wrong: "tommorow", right: "tomorrow", limit: 1 },
-          { wrong: "accidently", right: "accidentally", limit: 1 },
-          { wrong: "becuse", right: "because", limit: 1 },
-          { wrong: "to", right: "too", limit: 1 },
-          { wrong: "Its", right: "It's", limit: 1 },
-          { wrong: "embarassing", right: "embarrassing", limit: 1 },
-          { wrong: "occassions", right: "occasions", limit: 1 },
-          { wrong: "happend", right: "happened", limit: 1 },
-          { wrong: "then", right: "than", limit: 1 },
-        ],
-      },
-      {
-        time: 90,
-        text: "The resturant recieved so many complement's that the maneger was overwhelmed. Alot of people said their favorit dish was the brocoli pasta, even though it was'nt availible last week due to a shedule mixup.",
-        mistakes: [
-          { wrong: "resturant", right: "restaurant", limit: 1 },
-          { wrong: "recieved", right: "received", limit: 1 },
-          { wrong: "complement's", right: "compliments", limit: 1 },
-          { wrong: "maneger", right: "manager", limit: 1 },
-          { wrong: "Alot", right: "A lot", limit: 1 },
-          { wrong: "favorit", right: "favorite", limit: 1 },
-          { wrong: "brocoli", right: "broccoli", limit: 1 },
-          { wrong: "was'nt", right: "wasn't", limit: 1 },
-          { wrong: "availible", right: "available", limit: 1 },
-          { wrong: "shedule", right: "schedule", limit: 1 },
-        ],
-      },
-      {
-        time: 90,
-        text: "Your arguement makes since at first glance; however, the data dosen't support the conclution. We should of consulted the guide before begining the experament, otherwise we'll loose more time and resorces trying to corect it later.",
-        mistakes: [
-          { wrong: "arguement", right: "argument", limit: 1 },
-          { wrong: "since", right: "sense", limit: 1 },
-          { wrong: "dosen't", right: "doesn't", limit: 1 },
-          { wrong: "conclution", right: "conclusion", limit: 1 },
-          { wrong: "of", right: "have", limit: 1 },
-          { wrong: "begining", right: "beginning", limit: 1 },
-          { wrong: "experament", right: "experiment", limit: 1 },
-          { wrong: "loose", right: "lose", limit: 1 },
-          { wrong: "resorces", right: "resources", limit: 1 },
-          { wrong: "corect", right: "correct", limit: 1 },
-        ],
-      },
-    ];
-
-    // --- Helpers -------------------------------------------------------------
-    const $ = (s, root=document) => root.querySelector(s);
-    const $$ = (s, root=document) => Array.from(root.querySelectorAll(s));
-
-    function tokenizeWithSpaces(text){
-      // split and keep spaces/punctuation tokens
-      return text.split(/(\s+|\b)/g).filter(t => t.length > 0);
-    }
-
-    function buildPlayground(round){
-      const { text, mistakes } = round;
-      const tokens = tokenizeWithSpaces(text);
-      const counts = new Map(mistakes.map(m => [m.wrong.toLowerCase(), 0]));
-      const lookup = new Map(mistakes.map(m => [m.wrong.toLowerCase(), m]));
-
-      const frag = document.createDocumentFragment();
-
-      for(const token of tokens){
-        const span = document.createElement('span');
-        span.className = 'word';
-        span.textContent = token;
-
-        const lower = token.toLowerCase();
-        if(lookup.has(lower)){
-          const conf = lookup.get(lower);
-          const used = counts.get(lower) || 0;
-          if(used < conf.limit){
-            counts.set(lower, used + 1);
-            span.classList.add('wrong');
-            span.dataset.correct = conf.right;
-          }
-        }
-        frag.appendChild(span);
-      }
-
-      const pg = $('#playground');
-      pg.innerHTML = '';
-      pg.appendChild(frag);
-
-      const total = $$('#playground .wrong').length;
-      state.totalMistakes = total;
-      $('#left').textContent = total;
-    }
-
-    // --- Game state ----------------------------------------------------------
-    const state = {
-      round: null,
-      running: false,
-      time: 0,
-      timerId: null,
-      score: 0,
-      totalMistakes: 0,
-      targetSpan: null,
+    // -------------------- Game Data --------------------
+    const SENTENCE_BANK = {
+      easy: [
+        "Cats nap on warm mats while the sun peeks in.",
+        "Waves roll softly and shells shine on the sand.",
+        "A quick brown fox jumps over the lazy dog.",
+        "Fresh tea smells sweet on a rainy day.",
+        "Light winds sway green leaves in the park.",
+      ],
+      medium: [
+        "Morning trains whistle along the river, waking the quiet town with gentle clatter and steam.",
+        "Skilled hands fold paper cranes, each crease a tiny promise of patience and craft.",
+        "Street vendors cheerfully barter, their spice-laden breeze painting the air with color.",
+        "Cyclists weave through traffic as neon signs flicker in puddles after the storm.",
+        "The library hummed with pages turning, pencils scratching, and soft footsteps between aisles.",
+      ],
+      hard: [
+        "Among labyrinthine alleys, a raconteur murmured paradoxes, testing listeners' poise and precision.",
+        "The symphony crescendoed—tempestuous yet deliberate—as chandeliers trembled with crystalline insistence.",
+        "Ephemeral constellations bloomed in phosphorescent surf, vanishing between heartbeats and hush.",
+        "Meticulous cartographers reconciled capricious currents with stern meridians and staccato bearings.",
+        "Whimsical clockmakers calibrated eccentric escapements, courting chaos while preserving cadence.",
+      ],
     };
 
-    function pickRound(){
-      const r = PARAGRAPHS[Math.floor(Math.random()*PARAGRAPHS.length)];
-      return JSON.parse(JSON.stringify(r)); // clone
+    // Build paragraphs by combining sentences; difficulty controls length
+    function generateParagraph(mode, level){
+      const bank = SENTENCE_BANK[mode];
+      const rng = mulberry32(seedFrom(mode + level));
+      // paragraph length by mode and scaling with level
+      const baseCounts = { easy: 2, medium: 3, hard: 4 };
+      const addPerLevels = Math.min(4, Math.floor(level/3));
+      const sentenceCount = baseCounts[mode] + addPerLevels; // grows slowly with level
+      let out = [];
+      for(let i=0;i<sentenceCount;i++){
+        const s = bank[Math.floor(rng()*bank.length)];
+        out.push(s);
+      }
+      // For very high levels, mix in punctuation variety
+      if(level>12){ out.push(bank[Math.floor(rng()*bank.length)] + " Consequently, the challenge escalates."); }
+      return out.join(' ');
+    }
+
+    function seedFrom(str){
+      let h = 1779033703 ^ str.length;
+      for(let i=0;i<str.length;i++){
+        h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+        h = (h << 13) | (h >>> 19);
+      }
+      return (h>>>0);
+    }
+    function mulberry32(a){
+      return function(){
+        var t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      }
+    }
+
+    // -------------------- State --------------------
+    const state = {
+      mode: null,
+      level: 0,
+      timerOptions: [30, 60, 120],
+      duration: null,
+      timeLeft: 0,
+      timerId: null,
+      running: false,
+      paused: false,
+      target: '',
+      startedAt: null,
+      typedHistory: '',
+      keystrokes: 0,
+      mistakes: 0,
+    };
+
+    // -------------------- Elements --------------------
+    const stage = document.getElementById('stage');
+    const resultPanel = document.getElementById('resultPanel');
+    const timeLeftEl = document.getElementById('timeLeft');
+    const accVal = document.getElementById('accVal');
+    const wpmVal = document.getElementById('wpmVal');
+    const mistakeVal = document.getElementById('mistakeVal');
+
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resumeBtn = document.getElementById('resumeBtn');
+    const submitBtn = document.getElementById('submitBtn');
+
+    const levelChip = document.getElementById('levelChip');
+    const modeChip  = document.getElementById('modeChip');
+    const timerChip = document.getElementById('timerChip');
+
+    const resultTitle = document.getElementById('resultTitle');
+    const resultSubtitle = document.getElementById('resultSubtitle');
+    const starRow = document.getElementById('starRow');
+    const resultDetails = document.getElementById('resultDetails');
+    const nextLevelBtn = document.getElementById('nextLevelBtn');
+    const retryBtn = document.getElementById('retryBtn');
+    const restartBtn = document.getElementById('restartBtn');
+
+    // -------------------- Sounds (WebAudio beeps) --------------------
+    let audioCtx = null;
+    function ensureAudio(){ if(!audioCtx){ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } }
+    function beep({freq=600, duration=0.12, type='sine', volume=0.05}){
+      ensureAudio();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type; osc.frequency.value = freq; gain.gain.value = volume;
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      const now = audioCtx.currentTime;
+      osc.start(now); osc.stop(now + duration);
+    }
+    function chimeSuccess(){ beep({freq:800, duration:.09}); setTimeout(()=>beep({freq:1100, duration:.12}),110); }
+    function chimeFail(){ beep({freq:200}); setTimeout(()=>beep({freq:140, duration:.14}),120); }
+    function clickFx(){ beep({freq:420, duration:.05}); }
+
+    // -------------------- UI Builders --------------------
+    function showStart(){
+      state.mode = null; state.level = 0; state.duration = null; state.target='';
+      updateChips();
+      stopTimer();
+      resultPanel.style.display='none';
+      stage.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <h2 style="margin:0">Welcome!</h2>
+          <p style="color:var(--muted)">Press <strong>Start</strong> to choose a mode and timer. Then type the shown paragraph. You must score at least <strong>50% accuracy</strong> to earn a star and advance. 80% earns two stars, 90–100% earns three. Good luck!</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn primary" id="startFlow">Start ▶</button>
+          </div>
+        </div>`;
+      document.getElementById('startFlow').onclick = ()=>{ clickFx(); showModeSelect(); };
+      startBtn.disabled=false; pauseBtn.disabled=true; resumeBtn.disabled=true; submitBtn.disabled=true;
+    }
+
+    function showModeSelect(){
+      resultPanel.style.display='none';
+      stage.innerHTML = `
+        <div>
+          <h2 style="margin:0 0 6px">Choose Mode</h2>
+          <div class="choices" id="modeChoices">
+            <div class="choice" data-mode="easy">Easy</div>
+            <div class="choice" data-mode="medium">Medium</div>
+            <div class="choice" data-mode="hard">Hard</div>
+          </div>
+          <h3 style="margin:14px 0 6px">Timer</h3>
+          <div class="choices" id="timerChoices">
+            ${state.timerOptions.map(s=>`<div class="choice" data-secs="${s}">${s}s</div>`).join('')}
+          </div>
+          <div class="footer" style="justify-content:flex-start">
+            <button class="btn primary" id="confirmSetup" disabled>Begin Level 1</button>
+          </div>
+        </div>`;
+
+      const modeEls = [...document.querySelectorAll('#modeChoices .choice')];
+      const timeEls = [...document.querySelectorAll('#timerChoices .choice')];
+      let selMode = null, selSecs = null;
+      modeEls.forEach(el=>el.onclick = ()=>{ modeEls.forEach(e=>e.classList.remove('active')); el.classList.add('active'); selMode = el.dataset.mode; clickFx(); updateConfirm(); });
+      timeEls.forEach(el=>el.onclick = ()=>{ timeEls.forEach(e=>e.classList.remove('active')); el.classList.add('active'); selSecs = parseInt(el.dataset.secs); clickFx(); updateConfirm(); });
+      function updateConfirm(){ document.getElementById('confirmSetup').disabled = !(selMode && selSecs); }
+      document.getElementById('confirmSetup').onclick = ()=>{ clickFx(); state.mode = selMode; state.level = 1; state.duration = selSecs; updateChips(); loadLevel(); };
+
+      startBtn.disabled=true; pauseBtn.disabled=true; resumeBtn.disabled=true; submitBtn.disabled=true;
+    }
+
+    function loadLevel(){
+      resultPanel.style.display='none';
+      state.target = generateParagraph(state.mode, state.level);
+      state.timeLeft = state.duration; updateTimerUI();
+      state.keystrokes = 0; state.mistakes = 0; state.typedHistory = ''; state.startedAt = null;
+      updateStats(0,0,0);
+
+      stage.innerHTML = `
+        <div>
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px;">
+            <h2 style="margin:0">Mode: ${cap(state.mode)} · Level ${state.level}</h2>
+            <span class="chip">Time: ${state.duration}s</span>
+          </div>
+          <div class="typebox target" id="targetBox"></div>
+          <textarea class="input" id="inputArea" placeholder="Start typing here…" autocomplete="off" autocapitalize="none" spellcheck="false"></textarea>
+          <div class="footer">
+            <button class="btn warn" id="pauseInline">Pause</button>
+            <button class="btn success" id="resumeInline" disabled>Resume</button>
+            <button class="btn danger" id="submitInline">Submit</button>
+          </div>
+        </div>`;
+
+      renderTarget();
+      const input = document.getElementById('inputArea');
+      input.value='';
+      input.oninput = handleTyping;
+      input.onkeydown = (e)=>{ if(e.key==='Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); submit(); } };
+      document.getElementById('submitInline').onclick = ()=>{ submit(); };
+      document.getElementById('pauseInline').onclick = ()=>{ pause(); };
+      document.getElementById('resumeInline').onclick = ()=>{ resume(); };
+
+      // top bar buttons sync
+      pauseBtn.disabled=false; resumeBtn.disabled=true; submitBtn.disabled=false;
+      pauseBtn.onclick = ()=>pause();
+      resumeBtn.onclick = ()=>resume();
+      submitBtn.onclick = ()=>submit();
+
+      // focus & start timer on first input
+      setTimeout(()=>{ input.focus(); }, 10);
+      state.running = true; state.paused = false; startTimer();
+    }
+
+    function renderTarget(){
+      const box = document.getElementById('targetBox');
+      const typed = document.getElementById('inputArea')?.value || '';
+      const spans = [];
+      const len = state.target.length;
+      let mistakes=0;
+      for(let i=0;i<len;i++){
+        const ch = state.target[i];
+        const t = typed[i];
+        let cls='';
+        if(t==null){ cls=''; }
+        else if(t===ch){ cls='correct'; }
+        else { cls='wrong'; mistakes++; }
+        const active = (i === typed.length);
+        spans.push(`<span class="${cls} ${active?'active':''}">${ch === ' ' ? '&nbsp;' : escapeHtml(ch)}</span>`);
+      }
+      // Extra typed chars count as mistakes
+      if(typed.length > len){ mistakes += (typed.length - len); }
+      document.getElementById('targetBox').innerHTML = spans.join('');
+      state.mistakes = mistakes;
+      const acc = accuracyPercent(typed, state.target, mistakes);
+      const wpm = computeWPM(typed, state.startedAt);
+      updateStats(acc, wpm, mistakes);
+    }
+
+    function handleTyping(e){
+      if(!state.startedAt){ state.startedAt = Date.now(); }
+      if(state.paused) return e.preventDefault();
+      state.keystrokes++;
+      renderTarget();
+    }
+
+    function submit(){
+      if(!state.running) return;
+      state.running = false; stopTimer();
+      const typed = document.getElementById('inputArea')?.value || '';
+      const mistakes = state.mistakes;
+      const acc = accuracyPercent(typed, state.target, mistakes);
+      const wpm = computeWPM(typed, state.startedAt);
+      const stars = starCount(acc);
+      const passed = acc >= 50; // pass rule
+
+      // Sounds
+      if(acc === 100){ chimeSuccess(); setTimeout(chimeSuccess, 160); }
+      else if(passed){ chimeSuccess(); }
+      else { chimeFail(); }
+
+      showResult({acc, wpm, mistakes, stars, passed, typed});
+    }
+
+    function pause(){
+      if(!state.running || state.paused) return;
+      state.paused = true; stopTimer();
+      pauseBtn.disabled=true; resumeBtn.disabled=false;
+      const pi = document.getElementById('pauseInline');
+      const ri = document.getElementById('resumeInline');
+      if(pi && ri){ pi.disabled=true; ri.disabled=false; }
+    }
+    function resume(){
+      if(!state.running || !state.paused) return;
+      state.paused = false; startTimer();
+      pauseBtn.disabled=false; resumeBtn.disabled=true;
+      const pi = document.getElementById('pauseInline');
+      const ri = document.getElementById('resumeInline');
+      if(pi && ri){ pi.disabled=false; ri.disabled=true; }
+      clickFx();
     }
 
     function startTimer(){
-      state.running = true;
-      const total = state.time;
-      const bar = $('#timeBar');
-      function render(){
-        $('#time').textContent = String(state.time).padStart(2,'0');
-        const pct = Math.max(0, state.time / total);
-        bar.style.transform = `scaleX(${pct})`;
-        bar.style.background = pct < .25 ? `linear-gradient(90deg,var(--bad),#ef8a8a)` : pct<.5 ? `linear-gradient(90deg,var(--warn),#fbbf24)` : `linear-gradient(90deg, var(--accent), #60a5fa)`;
-      }
-      render();
-      clearInterval(state.timerId);
-      state.timerId = setInterval(() => {
-        if(!state.running) return;
-        state.time--;
-        render();
-        if(state.time <= 0){
-          endGame(false);
+      stopTimer();
+      updateTimerUI();
+      state.timerId = setInterval(()=>{
+        if(!state.paused){
+          state.timeLeft--;
+          updateTimerUI();
+          if(state.timeLeft <= 0){
+            state.timeLeft = 0; updateTimerUI();
+            submit();
+          }
         }
       }, 1000);
     }
+    function stopTimer(){ if(state.timerId){ clearInterval(state.timerId); state.timerId = null; } }
+    function updateTimerUI(){ timeLeftEl.textContent = state.timeLeft + 's'; timerChip.textContent = 'Timer: ' + (state.duration ? state.duration + 's' : '–'); }
 
-    function stopTimer(){
-      state.running = false;
-      clearInterval(state.timerId);
+    function updateStats(acc, wpm, mistakes){
+      accVal.textContent = Math.round(acc) + '%';
+      wpmVal.textContent = Math.max(0, Math.round(wpm));
+      mistakeVal.textContent = mistakes;
+      levelChip.textContent = 'Level: ' + state.level;
+      modeChip.textContent = 'Mode: ' + (state.mode ? cap(state.mode) : '–');
     }
 
-    function penalize(seconds=2){
-      state.time = Math.max(0, state.time - seconds);
-      $('#time').textContent = String(state.time).padStart(2,'0');
+    function showResult({acc, wpm, mistakes, stars, passed, typed}){
+      // Build star string
+      const starStr = ['☆','☆','☆'];
+      for(let i=0;i<stars;i++) starStr[i] = '★';
+      starRow.textContent = starStr.join(' ');
+
+      resultTitle.textContent = acc === 100 ? '🎉 Perfect! 100% Accuracy' : (passed ? 'Nice job!' : 'Keep trying!');
+      resultSubtitle.textContent = passed
+        ? `You earned ${stars} ${stars===1?'star':'stars'}. ${acc===100 ? 'Flawless typing!' : 'Advance unlocked.'}`
+        : 'Reach at least 50% accuracy to earn a star and advance.';
+
+      resultDetails.innerHTML = `
+        <div>Mode: <strong>${cap(state.mode)}</strong> · Level <strong>${state.level}</strong></div>
+        <div>Accuracy: <strong>${acc.toFixed(1)}%</strong> · WPM: <strong>${Math.round(wpm)}</strong> · Mistakes: <strong>${mistakes}</strong></div>
+        <div>Time: <strong>${state.duration - state.timeLeft}s</strong> used out of ${state.duration}s</div>
+      `;
+
+      nextLevelBtn.style.display = passed ? 'inline-block' : 'none';
+      retryBtn.style.display = 'inline-block';
+
+      resultPanel.style.display='block';
+
+      // Hook up actions
+      nextLevelBtn.onclick = ()=>{ clickFx(); state.level++; updateChips(); loadLevel(); };
+      retryBtn.onclick = ()=>{ clickFx(); updateChips(); loadLevel(); };
+      restartBtn.onclick = ()=>{ clickFx(); showStart(); };
+
+      // disable in-typing controls
+      pauseBtn.disabled=true; resumeBtn.disabled=true; submitBtn.disabled=true; 
     }
 
-    function updateScore(){
-      $('#score').textContent = state.score;
-      const left = Math.max(0, state.totalMistakes - state.score);
-      $('#left').textContent = left;
-      if(left === 0){ endGame(true); }
+    function starCount(acc){
+      if(acc >= 90) return 3;
+      if(acc >= 80) return 2;
+      if(acc >= 50) return 1;
+      return 0;
     }
 
-    function endGame(win){
-      stopTimer();
-      // lock interactions
-      $('#playground').classList.add('locked');
-      $('#popup').classList.remove('show');
-      const res = $('#result');
-      const title = $('#resultTitle');
-      const desc = $('#resultDesc');
-      if(win){
-        title.textContent = 'You win! 🎉';
-        desc.textContent = 'Great job! You fixed all mistakes in time.';
-      }else{
-        title.textContent = 'Time\'s up! You lose 😵';
-        desc.textContent = 'No worries — press Play Again and try another paragraph.';
-      }
-      res.classList.add('show');
+    function accuracyPercent(typed, target, mistakes){
+      const tlen = target.length;
+      if(tlen === 0) return 0;
+      // count correct up to min length minus mistakes
+      const correct = Math.max(0, tlen - mistakes);
+      return (correct / tlen) * 100;
+    }
+    function computeWPM(typed, startedAt){
+      if(!startedAt) return 0;
+      const elapsedMin = (Date.now() - startedAt) / 60000;
+      const words = typed.trim().length ? typed.trim().split(/\s+/).length : 0;
+      return elapsedMin > 0 ? words / elapsedMin : 0;
     }
 
-    function resetGame(){
-      state.round = pickRound();
-      state.time = state.round.time;
-      state.score = 0;
-      state.targetSpan = null;
-      $('#score').textContent = '0';
-      $('#playground').classList.remove('locked');
-      $('#result').classList.remove('show');
-      buildPlayground(state.round);
-      $('#time').textContent = String(state.time).padStart(2,'0');
-      $('#timeBar').style.transform = 'scaleX(1)';
-      $('#popup').classList.remove('show');
+    function cap(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
+    function escapeHtml(s) {
+  return s.replace(/[&<>"]/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "\"": "&quot;"
+  }[c]));
+}
+
+
+    function updateChips(){
+      levelChip.textContent = 'Level: ' + state.level;
+      modeChip.textContent = 'Mode: ' + (state.mode ? cap(state.mode) : '–');
+      timerChip.textContent = 'Timer: ' + (state.duration ? state.duration + 's' : '–');
     }
 
-    // --- Interactions --------------------------------------------------------
-    function openPopupFor(span){
-      state.targetSpan = span;
-      $('#badWord').textContent = span.textContent;
-      const input = $('#answer');
-      input.value = '';
-      $('#popup').classList.add('show');
-      input.focus();
-    }
+    // -------------------- Top buttons --------------------
+    startBtn.onclick = ()=>{ clickFx(); showModeSelect(); };
+    pauseBtn.onclick = ()=> pause();
+    resumeBtn.onclick = ()=> resume();
+    submitBtn.onclick = ()=> submit();
 
-    function tryFix(){
-      const span = state.targetSpan; if(!span) return;
-      const want = (span.dataset.correct || '').trim();
-      const got = $('#answer').value.trim();
-      if(got.length === 0) return;
-
-      if(got.toLowerCase() === want.toLowerCase()){
-        span.textContent = want;
-        span.classList.remove('wrong');
-        span.classList.add('corrected');
-        state.score++;
-        updateScore();
-        $('#popup').classList.remove('show');
-        state.targetSpan = null;
-      } else {
-        // shake + penalize
-        const popup = $('#popup');
-        popup.style.animation = 'shake .25s linear';
-        setTimeout(()=> popup.style.animation = '', 250);
-        penalize(2);
-      }
-    }
-
-    // tiny keyframes for shake
-    const style = document.createElement('style');
-    style.textContent = `@keyframes shake{0%{transform:translateX(0)}25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-4px)}100%{transform:translateX(0)}}`;
-    document.head.appendChild(style);
-
-    // Event wiring
-    $('#playground').addEventListener('click', (e)=>{
-      const span = e.target.closest('.wrong');
-      if(!span || $('#playground').classList.contains('locked')) return;
-      if(!state.running){ startTimer(); }
-      openPopupFor(span);
+    // Shortcuts
+    document.addEventListener('keydown', (e)=>{
+      const input = document.getElementById('inputArea');
+      if(e.key==='Tab' && input){ e.preventDefault(); input.focus(); }
+      if(e.key==='Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); }
+      if(e.key==='Escape' && state.running){ e.preventDefault(); pause(); }
     });
 
-    $('#fixBtn').addEventListener('click', tryFix);
-    $('#cancelBtn').addEventListener('click', ()=>{
-      $('#popup').classList.remove('show');
-      state.targetSpan = null;
-    });
-
-    $('#answer').addEventListener('keydown', (e)=>{
-      if(e.key === 'Enter'){
-        tryFix();
-      } else if(e.key === 'Escape'){
-        $('#popup').classList.remove('show');
-        state.targetSpan = null;
-      }
-    });
-
-    $('#startBtn').addEventListener('click', ()=>{
-      if(state.running) return;
-      startTimer();
-    });
-
-    function restart(){
-      stopTimer();
-      resetGame();
-    }
-
-    $('#restartBtn').addEventListener('click', restart);
-    $('#playAgain').addEventListener('click', restart);
-
-    // Initialize first round
-    resetGame();
+    // Init
+    showStart();
   </script>
 </body>
 </html>
